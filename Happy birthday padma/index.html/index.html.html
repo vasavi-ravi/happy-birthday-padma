@@ -1,0 +1,326 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>Happy Birthday Padma</title>
+<style>
+  :root{
+    --pink:#ff4fa3;
+    --purple:#6a3df4;
+    --gold:#d4af37;
+    --confetti-bg: #0a0a0a;
+    --text:#ffffff;
+  }
+  *{box-sizing:border-box}
+  html,body{height:100%;margin:0;background:#000;font-family:Inter,system-ui,-apple-system,Segoe UI,Roboto,Helvetica,Arial,sans-serif;color:var(--text)}
+  button{border:0;border-radius:14px;padding:12px 18px;background:linear-gradient(135deg,var(--pink),var(--purple));
+    color:#fff;font-weight:700;letter-spacing:.3px;cursor:pointer;box-shadow:0 8px 20px rgba(0,0,0,.35)}
+  button:active{transform:translateY(1px)}
+  .app{position:relative;width:100%;height:100%;overflow:hidden}
+  /* Slide base */
+  .slide{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;opacity:0;pointer-events:none;transition:opacity .6s ease}
+  .slide.active{opacity:1;pointer-events:auto}
+  .inner{position:relative;width:min(393px,92vw);height:min(852px,94vh);border-radius:18px;overflow:hidden;box-shadow:0 12px 36px rgba(0,0,0,.5);background:#111}
+  .content{position:absolute;inset:0;padding:18px}
+  .center-bot{position:absolute;left:50%;transform:translateX(-50%);bottom:18px}
+  .title{font-weight:900;letter-spacing:1px;text-transform:uppercase}
+  /* Confetti bg for slides 1,3,5 */
+  .confetti{
+    background:
+      radial-gradient(transparent 38%, rgba(0,0,0,.35) 39%) top/3px 3px repeat,
+      repeating-conic-gradient(from 0deg, #ff4fa3 0 4deg, #ffd166 4deg 8deg, #33e1ed 8deg 12deg, #a5ff4f 12deg 16deg, #7c4dff 16deg 20deg);
+    filter:contrast(.9) brightness(.35);
+  }
+  /* Animated falling confetti overlay */
+  .confetti-pieces{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+  .piece{position:absolute;width:8px;height:14px;opacity:.9;animation:fall 6s linear infinite}
+  @keyframes fall{0%{transform:translateY(-110%) rotate(0)}100%{transform:translateY(110%) rotate(720deg)}}
+
+  /* Slide 1 text entering from top */
+  .from-top{position:absolute;left:50%;top:-60%;transform:translateX(-50%);width:90%;text-align:center;
+    font-style:italic;color:#fff;font-weight:600;text-shadow:0 2px 10px rgba(0,0,0,.5)}
+  .from-top.show{animation:slideDown 2.2s ease forwards}
+  @keyframes slideDown{to{top:18%}}
+  .chip{display:inline-flex;align-items:center;gap:8px;background:#fff1;backdrop-filter:blur(6px);border:1px solid #ffffff22;
+    padding:10px 14px;border-radius:14px}
+
+  /* Slide 2 night sky + fireworks video bg */
+  .sky{background:radial-gradient(200px 160px at 70% 18%, #1a1a4a 0%, #050517 60%, #000 100%)}
+  .stars{position:absolute;inset:0;background-image:
+        radial-gradient(2px 2px at 20% 30%, #fff, transparent 60%),
+        radial-gradient(1px 1px at 80% 60%, #fff, transparent 60%),
+        radial-gradient(1.5px 1.5px at 45% 75%, #fff, transparent 60%),
+        radial-gradient(1.2px 1.2px at 10% 80%, #fff, transparent 60%),
+        radial-gradient(1.2px 1.2px at 60% 25%, #fff, transparent 60%);
+    opacity:.9}
+  .moon{position:absolute;top:36px;right:36px;width:68px;height:68px;border-radius:50%;
+    background:radial-gradient(circle at 30% 30%, #fff 0%, #ddd 35%, #bbb 60%, #999 100%);box-shadow:0 0 24px #fff8}
+  .fw-video{position:absolute;inset:auto 0 0 0;height:60%;object-fit:cover;filter:saturate(1.2) brightness(.95)}
+  .hb-outline{position:absolute;left:50%;top:30%;transform:translateX(-50%);font-size:28px;letter-spacing:3px;
+    color:#fff;text-shadow:0 0 10px rgba(255,255,255,.7),0 0 26px #ff4fa3}
+
+  /* Gift box */
+  .gift-wrap{position:absolute;left:50%;top:40%;transform:translate(-50%,-50%);width:220px;height:200px;cursor:pointer}
+  .box{position:absolute;inset:0;border-radius:12px;background:#ff375f;box-shadow:inset 0 -10px 0 #d12245}
+  .ribbon-h,.ribbon-v{position:absolute;background:#ffd166}
+  .ribbon-h{left:0;right:0;height:14px;top:46%}
+  .ribbon-v{top:0;bottom:0;width:14px;left:48%}
+  .lid{position:absolute;left:-4%;top:-26%;width:108%;height:38%;background:#ff375f;border-radius:12px;box-shadow:inset 0 -10px 0 #d12245;transform-origin:bottom left;transition:transform .5s ease}
+  .bow{position:absolute;top:-18px;left:50%;transform:translateX(-50%);width:120px;height:60px;border:6px solid #ffd166;border-radius:60px}
+  .open .lid{transform:rotate(-18deg) translate(-6px,-18px)}
+  .spark{position:absolute;inset:-6px;border-radius:16px;pointer-events:none;opacity:0}
+  .open .spark{animation:blink 1s ease-out forwards}
+  @keyframes blink{0%{opacity:0}40%{opacity:1}100%{opacity:.2}}
+
+  /* Slide 4 uploads */
+  .poster{background:#000 url('images/birthday-bg.jpg') center/cover no-repeat}
+  .card{position:absolute;left:50%;top:58%;transform:translate(-50%,-50%);width:86%;background:#0008;border:1px solid #fff2;border-radius:14px;padding:14px;backdrop-filter:blur(6px)}
+  .row{display:flex;gap:10px;flex-wrap:wrap;margin-top:8px}
+  .file{flex:1 1 110px;border:1px dashed #fff6;border-radius:10px;padding:10px;background:#111a;color:#fff;text-align:center}
+  .preview{margin-top:10px;display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  .preview img,.preview video{width:100%;height:140px;object-fit:cover;border-radius:10px;background:#000}
+
+  /* Slide 6 video */
+  .video-fill{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+
+  /* Letter (Slide 7) */
+  .letter{background:#aa5ea9}
+  .note{position:absolute;inset:18px;overflow:auto;color:#ffe9f8;font-size:16px;line-height:1.5}
+
+  /* Accessibility helpers */
+  .sr{position:absolute;left:-9999px}
+</style>
+</head>
+<body>
+<div class="app" id="app">
+
+  <!-- Slide 1: Confetti + text from top -->
+  <section class="slide active" id="s1">
+    <div class="inner confetti">
+      <div class="confetti-pieces" id="c1"></div>
+
+      <div class="content">
+        <div class="from-top" id="introText">
+          <div class="chip">Hi Padma</div>
+          <p style="margin:14px 0 0">"A very special surprise is waiting for you..."</p>
+        </div>
+
+        <div class="center-bot">
+          <button onclick="go(2)">Let’s Start Amma</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Slide 2: Night sky + fireworks video -->
+  <section class="slide" id="s2">
+    <div class="inner sky">
+      <div class="stars"></div>
+      <div class="moon"></div>
+      <!--videos/fireworks.mp4 file/url -->
+      <video class="fw-video" id="fwVid" src="videos/fireworks.mp4" autoplay muted loop playsinline></video>
+      <div class="hb-outline title">HAPPY BIRTHDAY PADMA</div>
+      <div class="center-bot">
+        <button onclick="go(3)">Next</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- Slide 3: Gift 1 -->
+  <section class="slide" id="s3">
+    <div class="inner confetti">
+      <div class="confetti-pieces" id="c3"></div>
+      <div class="content">
+        <div class="gift-wrap" id="gift1" aria-label="Open gift">
+          <div class="box">
+            <div class="ribbon-h"></div>
+            <div class="ribbon-v"></div>
+            <div class="lid"></div>
+            <div class="bow"></div>
+            <div class="spark" style="box-shadow:0 0 30px 10px #ffd166 inset,0 0 80px 10px #ff4fa3"></div>
+          </div>
+        </div>
+        <div class="center-bot"><button onclick="go(4)">Skip</button></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Slide 4: Poster + Uploads -->
+  <section class="slide" id="s4">
+    <div class="inner poster">
+      <div class="card">
+        <div class="title" style="font-size:22px;color:#ffd166">Congratulations... and Celebrations</div>
+        <div style="margin-top:6px">Now upload your beautiful memory</div>
+        <div class="row">
+          <label class="file">
+            Add Photo
+            <input type="file" accept="image/*" class="sr" id="addPhoto" />
+          </label>
+          <label class="file">
+            Add Video
+            <input type="file" accept="video/*" class="sr" id="addVideo" />
+          </label>
+          <button id="takePhotoBtn">Take Photo</button>
+        </div>
+        <div class="preview" id="preview"></div>
+        <div class="row" style="justify-content:center;margin-top:14px">
+          <button id="nextFromUpload" disabled>Next</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Slide 5: Gift 2 -->
+  <section class="slide" id="s5">
+    <div class="inner confetti">
+      <div class="confetti-pieces" id="c5"></div>
+      <div class="content">
+        <div class="gift-wrap" id="gift2" aria-label="Open gift">
+          <div class="box">
+            <div class="ribbon-h"></div>
+            <div class="ribbon-v"></div>
+            <div class="lid"></div>
+            <div class="bow"></div>
+            <div class="spark" style="box-shadow:0 0 30px 10px #ffd166 inset,0 0 80px 10px #33e1ed"></div>
+          </div>
+        </div>
+        <div class="center-bot"><button onclick="go(6)">Skip</button></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Slide 6: Childhood video -->
+  <section class="slide" id="s6">
+    <div class="inner">
+      <!-- TODO: replace src with your childhood video -->
+      <video id="childVid" class="video-fill" src="videos/childhood.mp4" controls playsinline></video>
+      <div class="center-bot"><button onclick="go(7)">Next</button></div>
+    </div>
+  </section>
+
+  <!-- Slide 7: Letter -->
+  <section class="slide" id="s7">
+    <div class="inner letter">
+      <div class="note">
+        <h2 style="margin:0 0 10px">ప్రియమైన అమ్మకు ❤️🎂</h2>
+        <p>
+పుట్టినరోజు శుభాకాంక్షలు అమ్మ! 🎉🎂
+
+ఈ రోజు నీకు చాలా ఆనందంగా గడిచిందని నేను ఆశిస్తున్నాను. నిన్ను ఎంత ప్రేమిస్తున్నానో మాటల్లో చెప్పలేను. నీ కోసం నేను చేయగలిగిన ప్రతి చిన్న విషయాన్ని కూడా ప్రేమతో చేయాలని ఎప్పుడూ కోరుకుంటాను.
+
+అమ్మా, నువ్వు ఎప్పుడూ ఆరోగ్యంగా, సంతోషంగా, నవ్వుతూ ఉండాలి. అదే నాకు జీవితంలో అతిపెద్ద బహుమతి. నువ్వు మా కుటుంబానికి బలం, మా జీవితానికి వెలుగు.
+
+నీ ప్రేమ, నీ త్యాగాలు, నీ అండకు నేను ఎప్పటికీ రుణపడి ఉంటాను. ఈ రోజు నుంచి ప్రతి సంవత్సరం నీ పుట్టినరోజును ఇలాగే ఆనందంగా కలిసి జరుపుకుందాం.
+
+పుట్టినరోజు శుభాకాంక్షలు అమ్మ! ❤️
+
+నిన్ను ఎప్పటికీ ప్రేమించే,
+నీ చిన్ని ❤️
+ 💖
+        </p>
+      </div>
+    </div>
+  </section>
+
+</div>
+
+<script>
+  // Simple slide controller
+  const slides=[...document.querySelectorAll('.slide')];
+  function go(n){
+    slides.forEach((s,i)=>s.classList.toggle('active', i===n-1));
+    // play/pause videos contextually
+    const fw=document.getElementById('fwVid');
+    const cv=document.getElementById('childVid');
+    if(fw){ if(n===2) fw.play().catch(()=>{}); else fw.pause(); }
+    if(cv){ if(n===6) cv.play().catch(()=>{}); else cv.pause(); }
+    // show intro animation on slide 1 when returning
+    if(n===1) document.getElementById('introText').classList.remove('show');
+    requestAnimationFrame(()=>{ if(n===1) document.getElementById('introText').classList.add('show'); });
+  }
+
+  // Slide 1: trigger text animation
+  window.addEventListener('load',()=>document.getElementById('introText').classList.add('show'));
+
+  // Confetti generator (lightweight)
+  function makeConfetti(containerId,count=40){
+    const wrap=document.getElementById(containerId);
+    const colors=['#ff4fa3','#ffd166','#33e1ed','#a5ff4f','#7c4dff','#ffffff'];
+    for(let i=0;i<count;i++){
+      const d=document.createElement('div');
+      d.className='piece';
+      d.style.left=Math.random()*100+'%';
+      d.style.animationDelay=(Math.random()*3).toFixed(2)+'s';
+      d.style.animationDuration=(4+Math.random()*4).toFixed(2)+'s';
+      d.style.background=colors[Math.floor(Math.random()*colors.length)];
+      d.style.transform=`translateY(-110%) rotate(${Math.random()*360}deg)`;
+      wrap.appendChild(d);
+    }
+  }
+  makeConfetti('c1'); makeConfetti('c3'); makeConfetti('c5');
+
+  // Gift interactions
+  function setupGift(id,nextSlide){
+    const g=document.getElementById(id);
+    g.addEventListener('click',()=>{
+      g.classList.add('open');
+      setTimeout(()=>go(nextSlide),650);
+    });
+  }
+  setupGift('gift1',4);
+  setupGift('gift2',6);
+
+  // Uploads on Slide 4
+  const addPhoto=document.getElementById('addPhoto');
+  const addVideo=document.getElementById('addVideo');
+  const takePhotoBtn=document.getElementById('takePhotoBtn');
+  const preview=document.getElementById('preview');
+  const nextFromUpload=document.getElementById('nextFromUpload');
+
+  function enableNext(){ nextFromUpload.disabled = preview.children.length===0; }
+  function renderFile(file){
+    const url=URL.createObjectURL(file);
+    if(file.type.startsWith('image/')){
+      const img=new Image(); img.src=url; preview.appendChild(img);
+    }else if(file.type.startsWith('video/')){
+      const v=document.createElement('video'); v.src=url; v.controls=true; preview.appendChild(v);
+    }
+    enableNext();
+  }
+  addPhoto.addEventListener('change',e=>{ [...e.target.files].forEach(renderFile); e.target.value=''; });
+  addVideo.addEventListener('change',e=>{ [...e.target.files].forEach(renderFile); e.target.value=''; });
+
+  // Take Photo using camera
+  takePhotoBtn.addEventListener('click',async ()=>{
+    try{
+      const stream=await navigator.mediaDevices.getUserMedia({video:true});
+      const video=document.createElement('video');
+      video.autoplay=true; video.srcObject=stream; video.playsInline=true;
+      const ctn=document.createElement('div'); ctn.style.position='fixed';
+      ctn.style.inset='0'; ctn.style.background='#000a'; ctn.style.display='grid'; ctn.style.placeItems='center';
+      const box=document.createElement('div'); box.style.background='#111'; box.style.padding='12px'; box.style.borderRadius='12px';
+      box.style.boxShadow='0 10px 30px rgba(0,0,0,.5)';
+      const cap=document.createElement('button'); cap.textContent='Capture'; cap.style.marginTop='8px';
+      box.appendChild(video); box.appendChild(cap); ctn.appendChild(box); document.body.appendChild(ctn);
+
+      cap.addEventListener('click',()=>{
+        const canvas=document.createElement('canvas');
+        canvas.width=video.videoWidth||640; canvas.height=video.videoHeight||480;
+        const ctx=canvas.getContext('2d'); ctx.drawImage(video,0,0,canvas.width,canvas.height);
+        canvas.toBlob(blob=>{
+          renderFile(new File([blob],'camera.jpg',{type:'image/jpeg'}));
+          stream.getTracks().forEach(t=>t.stop());
+          document.body.removeChild(ctn);
+        },'image/jpeg',0.92);
+      });
+      ctn.addEventListener('click',e=>{
+        if(e.target===ctn){ stream.getTracks().forEach(t=>t.stop()); document.body.removeChild(ctn); }
+      });
+    }catch(err){ alert('Camera not available: '+err.message); }
+  });
+
+  nextFromUpload.addEventListener('click',()=>go(5));
+</script>
+</body>
+</html>
